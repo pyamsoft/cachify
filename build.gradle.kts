@@ -14,13 +14,10 @@
  * limitations under the License.
  */
 
-import com.android.build.api.dsl.LibraryExtension
+import com.deezer.caupain.model.DefaultRepositories
 import com.deezer.caupain.plugin.DependenciesUpdateTask
 import com.deezer.caupain.policies.StabilityLevelPolicy
 import dev.detekt.gradle.extensions.FailOnSeverity
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
   // Android AGP
@@ -59,80 +56,6 @@ plugins {
   // Detekt
   // https://detekt.dev/docs/gettingstarted/gradle
   alias(libs.plugins.detekt) apply true
-}
-
-subprojects {
-  apply(plugin = rootProject.libs.plugins.android.asProvider().get().pluginId)
-  apply(plugin = "maven-publish")
-
-  extensions.configure<LibraryExtension> {
-    compileSdk = rootProject.libs.versions.compileSdk.get().toInt()
-    compileSdkMinor = rootProject.libs.versions.compileSdkMinor.get().toInt()
-
-    defaultConfig {
-      minSdk = rootProject.libs.versions.minSdk.get().toInt()
-
-      // Consumer proguard file
-      consumerProguardFiles("proguard-rules.pro")
-    }
-
-    compileOptions {
-      sourceCompatibility = JavaVersion.VERSION_21
-      targetCompatibility = JavaVersion.VERSION_21
-
-      // Flag to enable support for the new language APIs
-      isCoreLibraryDesugaringEnabled = true
-    }
-
-    publishing {
-      singleVariant("release") {
-        withSourcesJar()
-        withJavadocJar()
-      }
-    }
-
-    buildTypes {
-      debug {
-        isMinifyEnabled = false
-        isShrinkResources = false
-      }
-
-      release {
-        isMinifyEnabled = false
-        isShrinkResources = false
-      }
-    }
-
-    buildFeatures {
-      buildConfig = false
-    }
-  }
-
-  extensions.configure<KotlinAndroidProjectExtension> {
-    compilerOptions {
-      languageVersion = KotlinVersion.KOTLIN_2_5
-      jvmTarget = JvmTarget.JVM_21
-      freeCompilerArgs.add("-Xexplicit-api=strict")
-    }
-  }
-
-  afterEvaluate {
-    extensions.configure<PublishingExtension> {
-      publications {
-        create<MavenPublication>("Cachify") {
-          from(project.components["release"])
-
-          artifactId = project.name
-          groupId = "com.github.pyamsoft.cachify"
-          version = "0.3.18"
-        }
-      }
-    }
-  }
-
-  dependencies {
-    add("coreLibraryDesugaring", rootProject.libs.android.desugar)
-  }
 }
 
 detekt {
