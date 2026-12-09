@@ -68,7 +68,7 @@ detekt {
 
 spotless {
   java {
-    target("*/src/*.java", "*/test/*.java")
+    target("*/src/**/*.java", "*/test/**/*.java")
 
     removeUnusedImports()
     trimTrailingWhitespace()
@@ -76,7 +76,7 @@ spotless {
     leadingTabsToSpaces(2)
   }
   kotlin {
-    target("*/src/*.kt", "*/test/*.kt")
+    target("*/src/**/*.kt", "*/test/**/*.kt")
     ktfmt(libs.versions.ktfmt.get())
 
     trimTrailingWhitespace()
