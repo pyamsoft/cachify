@@ -44,7 +44,7 @@ public class CachifyTest {
     assertNotNull(c)
 
     // Creation does not hit upstream
-    assertEquals(counter.get(), 0)
+    assertEquals(0, counter.get())
   }
 
   @Test
@@ -55,11 +55,11 @@ public class CachifyTest {
 
     // Hit the upstream once
     val shouldBeZero = c.call()
-    assertEquals(shouldBeZero, 0)
+    assertEquals(0, shouldBeZero)
 
     // Hit again should not change
     val shouldStillBeZero = c.call()
-    assertEquals(shouldStillBeZero, 0)
+    assertEquals(0, shouldStillBeZero)
   }
 
   @Test
@@ -70,13 +70,13 @@ public class CachifyTest {
 
     // Hit the upstream once
     val shouldBeZero = c.call()
-    assertEquals(shouldBeZero, 0)
+    assertEquals(0, shouldBeZero)
 
     c.clear()
 
     // Hit again should change
     val shouldBeOne = c.call()
-    assertEquals(shouldBeOne, 1)
+    assertEquals(1, shouldBeOne)
   }
 
   @Test
@@ -100,22 +100,22 @@ public class CachifyTest {
 
     // Hit the upstream once
     val shouldBeZero = c.call()
-    assertEquals(shouldBeZero, 0)
+    assertEquals(0, shouldBeZero)
 
     // Hit again should not change
     val shouldStillBeZero = c.call()
-    assertEquals(shouldStillBeZero, 0)
+    assertEquals(0, shouldStillBeZero)
 
     // Advance the clock to invalidate the cache
     clock.setTime(Instant.now().plusSeconds(CachifyDefaults.DEFAULT_DURATION.inWholeSeconds * 2))
 
     // Hit again should change
     val shouldBeOne = c.call()
-    assertEquals(shouldBeOne, 1)
+    assertEquals(1, shouldBeOne)
 
     // Hit again should not change
     val shouldStillBeOne = c.call()
-    assertEquals(shouldStillBeOne, 1)
+    assertEquals(1, shouldStillBeOne)
   }
 
   @Test
@@ -139,17 +139,17 @@ public class CachifyTest {
         }
 
     // Hit once, hit again while first is in-flight, should not change
-    val (shouldBeZero, shouldStillBeZero) = awaitAll(async { c.call() }, async { c.call() })
-    assertEquals(shouldBeZero, 0)
-    assertEquals(shouldStillBeZero, 0)
+    val [shouldBeZero, shouldStillBeZero] = awaitAll(async { c.call() }, async { c.call() })
+    assertEquals(0, shouldBeZero)
+    assertEquals(0, shouldStillBeZero)
 
     // Advance the clock to invalidate the cache
     clock.setTime(Instant.now().plusSeconds(CachifyDefaults.DEFAULT_DURATION.inWholeSeconds * 2))
 
     // Hit again should change, hit again while first is in-flight, should not change
-    val (shouldBeOne, shouldStillBeOne) = awaitAll(async { c.call() }, async { c.call() })
-    assertEquals(shouldBeOne, 1)
-    assertEquals(shouldStillBeOne, 1)
+    val [shouldBeOne, shouldStillBeOne] = awaitAll(async { c.call() }, async { c.call() })
+    assertEquals(1, shouldBeOne)
+    assertEquals(1, shouldStillBeOne)
   }
 
   @Test
@@ -177,11 +177,11 @@ public class CachifyTest {
 
     // Hit the upstream once
     val shouldBeZero = c.call()
-    assertEquals(shouldBeZero, 0)
+    assertEquals(0, shouldBeZero)
 
     // Hit again should not change
     val shouldStillBeZero = c.call()
-    assertEquals(shouldStillBeZero, 0)
+    assertEquals(0, shouldStillBeZero)
 
     // Advance the clock to invalidate the first memory cache storage
     // The second should still be valid though
@@ -189,18 +189,18 @@ public class CachifyTest {
 
     // Hit again should change
     val shouldStillStillBeZero = c.call()
-    assertEquals(shouldStillStillBeZero, 0)
+    assertEquals(0, shouldStillStillBeZero)
 
     // Advance the clock to invalidate the cache
     clock.setTime(Instant.now().plusSeconds(CachifyDefaults.DEFAULT_DURATION.inWholeSeconds * 2))
 
     // Hit again should change
     val shouldBeOne = c.call()
-    assertEquals(shouldBeOne, 1)
+    assertEquals(1, shouldBeOne)
 
     // Hit again should not change
     val shouldStillBeOne = c.call()
-    assertEquals(shouldStillBeOne, 1)
+    assertEquals(1, shouldStillBeOne)
   }
 
   @Test
@@ -210,10 +210,10 @@ public class CachifyTest {
     val c = cachify<Int, Int> { counter.getAndIncrement() }
 
     val shouldBeZero = c.call(p1 = 1)
-    assertEquals(shouldBeZero, 0)
+    assertEquals(0, shouldBeZero)
 
     val shouldStillBeZero = c.call(p1 = 2)
-    assertEquals(shouldStillBeZero, 0)
+    assertEquals(0, shouldStillBeZero)
   }
 
   @Test
@@ -234,10 +234,10 @@ public class CachifyTest {
 
     // Failure must not be cached, so the retry hits upstream again and succeeds
     val shouldBeOne = c.call()
-    assertEquals(shouldBeOne, 1)
+    assertEquals(1, shouldBeOne)
 
     // Now that a value is cached, further calls do not hit upstream again
     val shouldStillBeOne = c.call()
-    assertEquals(shouldStillBeOne, 1)
+    assertEquals(1, shouldStillBeOne)
   }
 }
